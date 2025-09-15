@@ -1,0 +1,34 @@
+//JCLSORT JOB (ACCOUNT),'ORDENAR VENTAS',NOTIFY=&SYSUID,
+//    MSGCLASS=A,CLASS=A,MSGLEVEL=(1,1),REGION=0M,TIME=(0,7)
+//*-------------------------------------------------------------
+//* ORDENAR FICHERO VENTAS POR LOS PRIMEROS 6 CARACTERES
+//*-------------------------------------------------------------
+//ORDENA   EXEC PGM=SORT
+//SYSOUT   DD SYSOUT=*
+//SORTIN   DD DSN=FELIX.CURSO.VENTAS,DISP=SHR
+//SORTOUT  DD DSN=FELIX.CURSO.VENTAS.TEMP,
+//            DISP=(NEW,CATLG,DELETE),
+//            UNIT=SYSDA,
+//            VOL=SER=ZVOL00,
+//            SPACE=(CYL,(1,1)),
+//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=0)
+//SYSIN    DD *
+  SORT FIELDS=(1,6,CH,A)
+/*
+//*-------------------------------------------------------------
+//* RENOMBRAR
+//*-------------------------------------------------------------
+//STEP1    EXEC PGM=IEFBR14,COND=(0,NE,ORDENA)
+//DELORIG  DD DSN=FELIX.CURSO.VENTAS,DISP=(OLD,DELETE,DELETE)
+
+//STEP2   EXEC PGM=IEBGENER,COND=(0,NE,STEP1)
+//SYSUT1  DD DSN=FELIX.CURSO.VENTAS.TEMP,DISP=OLD
+//SYSUT2  DD DSN=FELIX.CURSO.VENTAS,DISP=(NEW,CATLG,DELETE),
+//            UNIT=SYSDA,SPACE=(CYL,(1,1)),
+//            VOL=SER=ZVOL00,
+//            DCB=(RECFM=FB,LRECL=80,BLKSIZE=0)
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD DUMMY
+
+//STEP3    EXEC PGM=IEFBR14,COND=(0,NE,STEP2)
+//DELTEMP  DD DSN=FELIX.CURSO.VENTAS.TEMP,DISP=(OLD,DELETE,DELETE)
